@@ -74,8 +74,15 @@ describe('blokken — 5 minuten, 8 spelers', () => {
     }
   })
 
-  it('begint met de laatste van elke linie op de bank', () => {
-    expect(sch[0].bank).toEqual(['Christopher', 'Adam'])
+  it('laat iedereen minstens 10 minuten spelen tussen twee bankbeurten (niet bank–5 min–bank)', () => {
+    for (const p of ALLE) {
+      const t = bankTijden(sch, p)
+      for (let i = 1; i < t.length; i++) expect(t[i] - t[i - 1], `${p}: ${t.join(', ')}`).toBeGreaterThanOrEqual(15)
+    }
+  })
+
+  it('begint met de tweede keeper en de laatste voorin op de bank', () => {
+    expect(sch[0].bank).toEqual(['Sara', 'Adam'])
     expect(bankTijden(sch, 'Adam')).toEqual([0, 20])
   })
 
@@ -126,7 +133,7 @@ describe('wisselParen', () => {
   it('koppelt de wissel aan iemand uit dezelfde linie', () => {
     const paren = wisselParen(sch, 1, JO8)
     expect(paren).toEqual([
-      { plek: 'verdediger rechts', erin: 'Christopher', eruit: 'Floris' },
+      { plek: 'verdediger rechts', erin: 'Sara', eruit: 'Floris' },
       { plek: 'linksvoor', erin: 'Adam', eruit: 'Ties' },
     ])
   })

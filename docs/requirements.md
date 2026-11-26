@@ -28,8 +28,10 @@ Status: v1.2 (okt 2026). Gebruikers: de coaches van de vier JO8-teams van DEV Do
     willen werken.
 - **Niet koud worden** (5-minutenstand, 4 achterin): niemand zit op de bank in het blokje
   direct vóór of ná zijn keepersbeurt, want dan sta je 15 minuten achter elkaar stil. Ook zit
-  niemand twee blokjes achter elkaar. De tabel `BANK4 = [2,3,2,0,3,1,0,1]` (index in de
-  keepervolgorde per blok) is de enige verdeling die dat allemaal haalt; de tests bewaken het.
+  niemand twee blokjes achter elkaar, en tussen twee bankbeurten speelt iedereen minstens
+  10 minuten (dus niet bank, 5 minuten spelen, weer bank). De tabel
+  `BANK4 = [1,3,2,0,3,1,0,2]` (index in de keepervolgorde per blok) is de enige verdeling die
+  dat allemaal haalt; de tests bewaken het.
 - **Vaste plekken**: wie erin komt, neemt de plek over van wie eruit gaat. De rest blijft staan.
   Bij een keeperswissel schuift de oude keeper naar de vrijgekomen verdedigersplek.
 - **Volgorde stuurt alles**: `achter[]` = keepervolgorde (K1..K4); `voor[]` = opstelling

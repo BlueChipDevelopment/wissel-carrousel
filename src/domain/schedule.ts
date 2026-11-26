@@ -7,7 +7,7 @@
  *    en `voor`. Wie erin komt neemt de plek over van wie eruit gaat; de rest blijft staan.
  *  - In de 5-minutenstand met 4 achterin zit niemand op de bank in het blokje direct vóór
  *    of ná zijn keepersbeurt (anders sta je 15 minuten achter elkaar stil), zit niemand
- *    twee blokjes achter elkaar, en komt iedereen op 30 minuten uit.
+ *    twee blokjes achter elkaar of met maar één blokje ertussen, en komt iedereen op 30 minuten uit.
  */
 import type { Blok, Formatie, Opstelling, Wissel, WisselStand } from './types'
 
@@ -17,10 +17,12 @@ export const AANTAL_KWARTEN = 4
 /**
  * Bankblokken achterin in de 5-minutenstand bij precies 4 spelers achterin.
  * BANK4[blok] = index in `achter[]` (keepervolgorde) van wie dat blokje op de bank zit.
- * Blokken: 0-5, 5-10, ... 35-40. Zie schedule.test.ts voor de eigenschappen die deze
+ * Blokken: 0-5, 5-10, ... 35-40. Tussen twee bankbeurten speelt iedereen minstens 10 minuten
+ * (geen bank–5 min–bank); het is de enige verdeling die dat met de regels hierboven haalt.
+ * Zie schedule.test.ts voor de eigenschappen die deze
  * verdeling garandeert; hij is met de hand afgeleid en de test bewaakt hem.
  */
-export const BANK4 = [2, 3, 2, 0, 3, 1, 0, 1] as const
+export const BANK4 = [1, 3, 2, 0, 3, 1, 0, 2] as const
 
 /**
  * Bankblokken in de vrije stand bij precies 8 spelers (4 keepers + 4 rest): VRIJ8[blok] = twee

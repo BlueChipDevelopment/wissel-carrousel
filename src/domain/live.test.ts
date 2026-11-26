@@ -179,9 +179,9 @@ describe('handmatige wissel', () => {
 
   it('veld ↔ veld ruilt plekken zonder de bank te raken', () => {
     const start = nieuwLive(JO8)
-    const live = wisselPlek(JO8, start, 0, 'Sara', 'Ties')
+    const live = wisselPlek(JO8, start, 0, 'Christopher', 'Ties')
     expect(live.blokken[0].verdedigers[0]).toBe('Ties')
-    expect(live.blokken[0].aanval[0]).toBe('Sara')
+    expect(live.blokken[0].aanval[0]).toBe('Christopher')
     expect(live.blokken[0].bank).toEqual(start.blokken[0].bank)
     controleer(JO8, live)
   })
@@ -256,10 +256,10 @@ describe('tellen uit de werkelijkheid', () => {
 
   it('verschillen beschrijft wie van plek verandert', () => {
     const start = nieuwLive(JO8)
-    const live = wisselPlek(JO8, start, 0, 'Christopher', 'Sara')
+    const live = wisselPlek(JO8, start, 0, 'Sara', 'Christopher')
     const v = verschillen(samengesteld(JO8, start), samengesteld(JO8, live), JO8.formatie)
-    expect(v).toContainEqual({ blok: 0, speler: 'Christopher', van: 'bank', naar: 'verdediger links' })
-    expect(v).toContainEqual({ blok: 0, speler: 'Sara', van: 'verdediger links', naar: 'bank' })
+    expect(v).toContainEqual({ blok: 0, speler: 'Sara', van: 'bank', naar: 'verdediger links' })
+    expect(v).toContainEqual({ blok: 0, speler: 'Christopher', van: 'verdediger links', naar: 'bank' })
   })
 })
 
@@ -281,32 +281,32 @@ describe('slepen vóór de aftrap: zetOpPlekInPlan', () => {
   it('veld ↔ veld over de linies heen: de spelers ruilen van linie én van plek', () => {
     const start = nieuwLive(JO8)
     const { opstelling, live } = zetOpPlekInPlan(JO8, start, 'Ties', { soort: 'veld', i: 0 })
-    expect(opstelling.achter).toEqual(['Mees', 'Ties', 'Christopher', 'Floris'])
-    expect(opstelling.voor).toEqual(['Sara', 'Julan', 'Guus', 'Adam'])
+    expect(opstelling.achter).toEqual(['Mees', 'Sara', 'Ties', 'Floris'])
+    expect(opstelling.voor).toEqual(['Christopher', 'Julan', 'Guus', 'Adam'])
     const { sch } = controleer(opstelling, live)
     expect(sch[0].verdedigers[0]).toBe('Ties')
-    expect(sch[0].aanval[0]).toBe('Sara')
+    expect(sch[0].aanval[0]).toBe('Christopher')
   })
 
   it('naar de bank: ruilt met de wissel van de eigen linie, de goal blijft bezet', () => {
     const start = nieuwLive(JO8)
     const { opstelling, live } = zetOpPlekInPlan(JO8, start, 'Mees', { soort: 'bank' })
-    expect(opstelling.achter).toEqual(['Christopher', 'Sara', 'Mees', 'Floris'])
+    expect(opstelling.achter).toEqual(['Sara', 'Mees', 'Christopher', 'Floris'])
     const { sch } = controleer(opstelling, live)
-    expect(sch[0].keeper).toBe('Christopher')
+    expect(sch[0].keeper).toBe('Sara')
     expect(sch[0].bank).toContain('Mees')
-    expect(keepersWerkelijk(sch)).toEqual(['Christopher', 'Sara', 'Mees', 'Floris'])
+    expect(keepersWerkelijk(sch)).toEqual(['Sara', 'Mees', 'Christopher', 'Floris'])
   })
 
   it('van de bank naar het veld (blok 1 vóór de aftrap): geen handmatig blok, plan volgt', () => {
     const start = nieuwLive(JO8)
-    // Plan: Christopher (achter[2]) en Adam (voor[3]) zitten in blok 1. Adam erin voor Guus.
+    // Plan: Sara (achter[1]) en Adam (voor[3]) zitten in blok 1. Adam erin voor Guus.
     const { opstelling, live } = zetOpPlekInPlan(JO8, start, 'Adam', { soort: 'veld', i: 4 })
     expect(opstelling.voor).toEqual(['Ties', 'Julan', 'Adam', 'Guus'])
     expect(opstelling.achter).toEqual(JO8.achter)
     expect(live.handmatig).toEqual([])
     const { sch } = controleer(opstelling, live)
-    expect(sch[0].bank).toEqual(['Christopher', 'Guus'])
+    expect(sch[0].bank).toEqual(['Sara', 'Guus'])
   })
 
   it('bank → bank en een onbekende speler doen niets', () => {
