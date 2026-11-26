@@ -51,7 +51,8 @@ src/
 ├── domain/        # PUUR: geen React, geen Supabase. schedule.ts = het rekenhart (het plan),
 │                  # uitslagen.ts = W/G/V en totalen per team,
 │                  # live.ts = de werkelijkheid tijdens de wedstrijd (herberekenen, slepen,
-│                  # uitvallers, tellen), klok.ts = de wedstrijdklok. 100% getest.
+│                  # uitvallers, tellen), klok.ts = de wedstrijdklok, regels.ts = toetst een
+│                  # schema aan de regels (vinkjes achter het i'tje). 100% getest.
 │                  # De klok speelt public/kwart.mp3 (scripts/maak-kwartaudio.mjs) mee, zodat het
 │                  # piepje ook klinkt met het scherm op slot.
 ├── services/db/   # De enige weg naar data. index.ts kiest Supabase of demo-stand (localStorage).

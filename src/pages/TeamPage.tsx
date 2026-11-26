@@ -25,6 +25,7 @@ import {
   zetOpPlekInPlan,
 } from '@/domain/live'
 import { AttendancePanel } from '@/components/AttendancePanel'
+import { controleerRegels, type RegelCheck } from '@/domain/regels'
 import { WISSEL_STANDEN, hussel, keeperTally, minuten, standaardVerdeling, toggleAanwezig, vijfMinuten } from '@/domain/schedule'
 import type { Beschikbaarheid, Doel, Live, Opstelling, Verschil, WisselStand } from '@/domain/types'
 import { ConflictError, db, type Match, type Player } from '@/services/db'
@@ -204,6 +205,8 @@ export function TeamPage() {
   const aanwezigIds = useMemo(() => (opstelling ? [...opstelling.achter, ...opstelling.voor] : []), [opstelling])
   const mins = useMemo(() => minuten(sch, aanwezigIds), [sch, aanwezigIds])
   const uniekeMinuten = new Set(aanwezigIds.map((p) => mins[p]))
+  const regels = useMemo(() => (opstelling && sch.length ? controleerRegels(sch, opstelling) : []), [sch, opstelling])
+  const regelGemist = regels.some((r) => !r.ok)
 
   /** Keeperbeurten in wedstrijden vóór de gekozen datum: daar rekent de hussel mee. */
   const tally = useMemo(
@@ -437,15 +440,18 @@ export function TeamPage() {
             {status && <span className="hint">{status}</span>}
             <button
               type="button"
-              className={`inline-flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full border font-display text-[14px] font-bold ${
+              className={`relative inline-flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full border font-display text-[14px] font-bold ${
                 regelsOpen ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-sunk text-muted'
               }`}
-              aria-label="Spelregels en wisselregels"
+              aria-label={regelGemist ? 'Spelregels en wisselregels — niet elke regel gehaald' : 'Spelregels en wisselregels'}
               aria-expanded={regelsOpen}
-              title="Spelregels en wisselregels"
+              title={regelGemist ? 'Spelregels en wisselregels — niet elke regel gehaald' : 'Spelregels en wisselregels'}
               onClick={() => setRegelsOpen((o) => !o)}
             >
               i
+              {regelGemist && (
+                <span className="absolute -right-[2px] -top-[2px] h-[9px] w-[9px] rounded-full border-2 border-surface bg-voor" aria-hidden />
+              )}
             </button>
           </div>
         </div>
@@ -457,7 +463,7 @@ export function TeamPage() {
               <Feit b="42,5 × 30 m" s="kwartveld" />
               <Feit b={uniekeMinuten.size === 1 ? `${[...uniekeMinuten][0]} min` : 'wisselend'} s="speeltijd per speler" laatste />
             </div>
-            <WisselRegels wissel={draft.opstelling.wissel} />
+            <WisselRegels wissel={draft.opstelling.wissel} regels={regels} naam={naam} />
           </div>
         )}
         {fout && <p className="text-[14px] text-voor">{fout}</p>}
@@ -612,7 +618,7 @@ export function TeamPage() {
 }
 
 /** Hoe de app wisselt in de gekozen stand; achter het i'tje in de wedstrijdkop. */
-function WisselRegels({ wissel }: { wissel: WisselStand }) {
+function WisselRegels({ wissel, regels, naam }: { wissel: WisselStand; regels: RegelCheck[]; naam: (id: string) => string }) {
   const linies = wissel !== 'vrij'
   return (
     <div className="border-t border-line px-[14px] py-[11px] text-[13.5px] text-muted">
@@ -621,17 +627,13 @@ function WisselRegels({ wissel }: { wissel: WisselStand }) {
         {wissel === 'vrij' ? (
           <>
             <li>Geen linies: de keeperlijst staat vast, de rest speelt overal.</li>
-            <li>De bank rouleert over iedereen, één keer per helft, en niemand zit vlak vóór of ná zijn keepersbeurt.</li>
+            <li>De bank rouleert over iedereen, één keer per helft.</li>
             <li>Wie erin komt neemt de plek over van wie eruit gaat, ook verdediger ↔ aanvaller.</li>
           </>
         ) : wissel === '5min' ? (
           <>
             <li>Twee linies: 4 achterin (keeper, 2 verdedigers, 1 wissel) en 4 voorin (3 op het veld, 1 wissel).</li>
             <li>De 4 achterin keepen elk één kwart, in de volgorde van de lijst.</li>
-            <li>
-              Niemand zit op de bank in het blokje vlak vóór of ná zijn keepersbeurt — je gaat warm het doel in en warm
-              het veld weer op — en niemand zit twee blokjes achter elkaar.
-            </li>
             <li>Voorin schuift de wissel elke 5 minuten door. Wie erin komt neemt de plek over van wie eruit gaat.</li>
           </>
         ) : (
@@ -647,6 +649,36 @@ function WisselRegels({ wissel }: { wissel: WisselStand }) {
           speeltijd en keeperbeurten tellen wat er echt gespeeld is.
         </li>
       </ul>
+      {regels.length > 0 && (
+        <div className="mt-[10px]">
+          <div className="eyebrow mb-[6px]">Regels — klopt dit schema?</div>
+          <ul className="space-y-[6px]" aria-label="Regels voor dit schema">
+            {regels.map((r) => (
+              <li key={r.id} className="flex gap-[8px]" data-regel={r.id} data-ok={r.ok}>
+                <span
+                  className={`mt-[1px] inline-flex h-[18px] w-[18px] flex-none items-center justify-center rounded-full text-[11px] font-bold text-white ${
+                    r.ok ? 'bg-accent' : 'bg-voor'
+                  }`}
+                  aria-label={r.ok ? 'gehaald' : 'niet gehaald'}
+                >
+                  {r.ok ? '✓' : '✕'}
+                </span>
+                <span>
+                  <span className={r.ok ? '' : 'font-semibold text-ink'}>{r.tekst}</span>
+                  {r.overtredingen.map((o, i) => (
+                    <span key={i} className="block text-[13px]">
+                      {o.spelers.map(naam).join(', ')}: {o.wat}
+                    </span>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-[8px] text-[12.5px]">
+            Getoetst op het schema zoals het nu op het scherm staat, met eigen wijzigingen en uitvallers erbij.
+          </p>
+        </div>
+      )}
       {linies && (
         <p className="mt-[8px]">
           Liever zonder vaste linies? Kies bij <b>Bankbeurten</b> de stand <b>Vrij</b>.

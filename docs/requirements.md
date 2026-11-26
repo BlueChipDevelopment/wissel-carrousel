@@ -50,7 +50,12 @@ Status: v1.2 (okt 2026). Gebruikers: de coaches van de vier JO8-teams van DEV Do
    wedstrijd ervoor; husselen doet de coach per week zelf.
 3. Aanwezigheid aantikken (direct onder de wedstrijdkop; tijdens de wedstrijd één regel); linies ordenen; wisselstand en formatie kiezen; eventueel husselen.
    Het **i'tje** in de wedstrijdkop toont de spelregels en de wisselregels van de stand die op
-   dat moment gekozen is (met linies of "vrij").
+   dat moment gekozen is (met linies of "vrij"), en per regel een vinkje of kruisje getoetst op
+   het schema dat op het scherm staat (`controleerRegels`): elk kwart een andere keeper,
+   speeltijd scheelt hoogstens één blok (wie de hele wedstrijd er is), niet twee blokken
+   achter elkaar op de bank, en in de 5-minutenstanden minstens 10 minuten tussen twee
+   bankbeurten en niet op de bank vlak vóór of ná je keepersbeurt. Bij een kruisje staat erbij
+   om wie het gaat, en krijgt het i'tje een rood stipje.
 4. Per blok: veldje, rollen, bank met bestemming, en "wie voor wie" bij de start van dat blok.
 5. Hele wedstrijd in één tabel + speelminuten per speler.
 6. **Opslaan** → de wedstrijd telt vanaf de wedstrijddag mee in de keeperbeurten.
